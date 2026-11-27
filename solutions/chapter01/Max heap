@@ -1,0 +1,62 @@
+#include <iostream>
+#include <vector>
+#include <stdexcept>
+#include <utility>
+
+template <typename T>
+class MaxHeap {
+private:
+    std::vector<T> data;
+
+    void siftUp(size_t idx) {
+        while (idx > 0) {
+            size_t parent = (idx - 1) / 2;
+            if (data[parent] < data[idx]) {
+                std::swap(data[parent], data[idx]);
+                idx = parent;
+            } else {
+                break;
+            }
+        }
+    }
+
+    void siftDown(size_t idx) {
+        size_t n = data.size();
+        while (true) {
+            size_t largest = idx;
+            size_t left = 2 * idx + 1;
+            size_t right = 2 * idx + 2;
+
+            if (left < n && data[largest] < data[left]) largest = left;
+            if (right < n && data[largest] < data[right]) largest = right;
+
+            if (largest != idx) {
+                std::swap(data[idx], data[largest]);
+                idx = largest;
+            } else {
+                break;
+            }
+        }
+    }
+
+public:
+    void push(const T& val) {
+        data.push_back(val);
+        siftUp(data.size() - 1);
+    }
+
+    void pop() {
+        if (empty()) throw std::out_of_range("Heap is empty");
+        data[0] = data.back();
+        data.pop_back();
+        if (!empty()) siftDown(0);
+    }
+
+    const T& top() const {
+        if (empty()) throw std::out_of_range("Heap is empty");
+        return data[0];
+    }
+
+    bool empty() const { return data.empty(); }
+    size_t size() const { return data.size(); }
+};
