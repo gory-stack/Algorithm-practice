@@ -1,0 +1,83 @@
+#include <iostream>
+#include <stdexcept>
+
+template <typename T>
+class Queue {
+private:
+    T* data;
+    size_t capacity;
+    size_t front_idx;
+    size_t rear_idx;
+    size_t count;
+
+    void resize(size_t new_capacity) {
+        T* next_data = new T[new_capacity];
+        for (size_t i = 0; i < count; ++i) {
+            next_data[i] = data[(front_idx + i) % capacity];
+        }
+        delete[] data;
+        data = next_data;
+        capacity = new_capacity;
+        front_idx = 0;
+        rear_idx = count;
+    }
+
+public:
+    explicit Queue(size_t initial_capacity = 4)
+        : data(new T[initial_capacity]),
+          capacity(initial_capacity),
+          front_idx(0),
+          rear_idx(0),
+          count(0) {}
+
+    ~Queue() {
+        delete[] data;
+    }
+
+    void push(const T& value) {
+        if (count == capacity) {
+            resize(capacity * 2);
+        }
+        data[rear_idx] = value;
+        rear_idx = (rear_idx + 1) % capacity;
+        ++count;
+    }
+
+    void pop() {
+        if (empty()) {
+            throw std::out_of_range("Queue is empty");
+        }
+        front_idx = (front_idx + 1) % capacity;
+        --count;
+    }
+
+    T& front() {
+        if (empty()) {
+            throw std::out_of_range("Queue is empty");
+        }
+        return data[front_idx];
+    }
+
+    const T& front() const {
+        if (empty()) {
+            throw std::out_of_range("Queue is empty");
+        }
+        return data[front_idx];
+    }
+
+    T& back() {
+        if (empty()) {
+            throw std::out_of_range("Queue is empty");
+        }
+        size_t back_idx = (rear_idx + capacity - 1) % capacity;
+        return data[back_idx];
+    }
+
+    bool empty() const {
+        return count == 0;
+    }
+
+    size_t size() const {
+        return count;
+    }
+};
